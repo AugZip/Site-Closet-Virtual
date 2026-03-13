@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Outfit Builder</title>
+
+<style>
+
+body{
+background:#0f0f10;
+color:white;
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto;
+display:flex;
+flex-direction:column;
+align-items:center;
+padding:40px;
+}
+
+h1{
+margin-bottom:30px;
+font-weight:500;
+}
+
+.container{
+width:320px;
+display:flex;
+flex-direction:column;
+gap:15px;
+}
+
+.section{
+position:relative;
+height:240px;
+border-radius:14px;
+overflow:hidden;
+background:#1b1b1d;
+box-shadow:0 10px 30px rgba(0,0,0,0.4);
+}
+
+.section img{
+width:100%;
+height:100%;
+object-fit:contain;
+transition:0.3s;
+background:white;
+}
+
+.label{
+position:absolute;
+top:8px;
+left:10px;
+background:rgba(0,0,0,0.6);
+padding:4px 8px;
+border-radius:6px;
+font-size:12px;
+}
+
+button.arrow{
+position:absolute;
+top:50%;
+transform:translateY(-50%);
+border:none;
+background:rgba(0,0,0,0.5);
+color:white;
+font-size:18px;
+padding:6px 10px;
+cursor:pointer;
+border-radius:6px;
+}
+
+.prev{left:5px;}
+.next{right:5px;}
+
+.controls{
+margin-top:25px;
+display:flex;
+gap:10px;
+}
+
+.controls button{
+border:none;
+padding:10px 15px;
+border-radius:8px;
+background:#27272a;
+color:white;
+cursor:pointer;
+font-size:14px;
+}
+
+.controls button:hover{
+background:#3a3a3f;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>Outfit Builder</h1>
+
+<div class="container">
+
+<div class="section" id="hat">
+<div class="label">Boné</div>
+<img src="bones1.jpg">
+<button class="arrow prev" onclick="change('hat',-1)">◀</button>
+<button class="arrow next" onclick="change('hat',1)">▶</button>
+</div>
+
+<div class="section" id="shirt">
+<div class="label">Camisa</div>
+<img src="camisa1.jpg">
+<button class="arrow prev" onclick="change('shirt',-1)">◀</button>
+<button class="arrow next" onclick="change('shirt',1)">▶</button>
+</div>
+
+<div class="section" id="pants">
+<div class="label">Calça / Shorts</div>
+<img src="calca1.jpg">
+<button class="arrow prev" onclick="change('pants',-1)">◀</button>
+<button class="arrow next" onclick="change('pants',1)">▶</button>
+</div>
+
+<div class="section" id="shoes">
+<div class="label">Tênis / Chinelo</div>
+<img src="tenis1.jpg">
+<button class="arrow prev" onclick="change('shoes',-1)">◀</button>
+<button class="arrow next" onclick="change('shoes',1)">▶</button>
+</div>
+
+</div>
+
+<div class="controls">
+
+<button onclick="suggest()">🎲 Sugerir Look</button>
+
+<button onclick="save()">💾 Salvar Look</button>
+
+</div>
+
+<script>
+
+function generateImages(prefix, count){
+let arr=[]
+
+for(let i=1;i<=count;i++){
+arr.push(prefix+i)
+}
+
+return arr
+}
+
+const clothes={
+hat:generateImages("bones",3),
+shirt:generateImages("camisa",14),
+pants:generateImages("calca",6),
+shoes:generateImages("tenis",3)
+}
+
+const index={
+hat:0,
+shirt:0,
+pants:0,
+shoes:0
+}
+
+function change(section,dir){
+
+index[section]+=dir
+
+if(index[section]<0)
+index[section]=clothes[section].length-1
+
+if(index[section]>=clothes[section].length)
+index[section]=0
+
+update(section)
+
+}
+
+function update(section){
+
+let img=document.querySelector("#"+section+" img")
+
+let base=clothes[section][index[section]]
+
+img.onerror=function(){
+img.onerror=null
+img.src=base+".jpeg"
+}
+
+img.src=base+".jpg"
+
+}
+
+function suggest(){
+
+for(let part in clothes){
+
+index[part]=Math.floor(Math.random()*clothes[part].length)
+
+update(part)
+
+}
+
+}
+
+function save(){
+
+const look={
+hat:index.hat,
+shirt:index.shirt,
+pants:index.pants,
+shoes:index.shoes
+}
+
+localStorage.setItem("savedLook",JSON.stringify(look))
+
+alert("Look salvo!")
+
+}
+
+</script>
+
+</body>
+</html>
